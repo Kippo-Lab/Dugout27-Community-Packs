@@ -39,10 +39,16 @@ jobs:
           curl --fail --location --retry 3 "$base/github-publisher.mjs" -o .publisher/github-publisher.mjs
           curl --fail --location --retry 3 "$base/pack-validator.js" -o .publisher/pack-validator.mjs
           curl --fail --location --retry 3 "$base/firebase-config.js" -o .publisher/firebase-config.mjs
+          sha256sum --check <<'CHECKSUMS'
+          c0feaa02eaacb5cf5c49b51a236246d80542fc8e2234dffd0ef57949804fddcd  .publisher/github-publisher.mjs
+          a80e95a4f94c387250e1977c53578e43473a67c6db797718dbe46c98eef18825  .publisher/pack-validator.mjs
+          329cc7d428cb66267ea69abb54acf44c70fa631a5431f76c9914094538bf2944  .publisher/firebase-config.mjs
+          CHECKSUMS
 
       - name: Validate queued submissions and publish approved packs
         env:
           GH_TOKEN: ${{ github.token }}
+          WORLD_PACK_DECRYPTION_KEY: ${{ secrets.WORLD_PACK_DECRYPTION_KEY }}
         run: node .publisher/github-publisher.mjs
 
       - name: Commit catalogue and validation results
